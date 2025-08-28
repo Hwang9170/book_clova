@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>동화 서가 · 아이 꿈동산</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/kids.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">아이 꿈동산</a>
+    <nav>
+      <a href="generator.html" class="link">동화 만들기</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <h2>이미 만들어진 동화</h2>
+    <div id="shelf" class="shelf"></div>
+  </main>
+
+  <footer class="foot">즐겁게 읽어요! · © 아이 꿈동산</footer>
+
+  <script src="scripts/app.js"></script>
+  <script src="scripts/stories.js"></script>
+  <script>
+    const shelf = document.getElementById("shelf");
+    function renderBookCard(book){
+      const el = document.createElement("a");
+      el.className = "book";
+      el.href = `reader.html?id=${book.id}`;
+      el.innerHTML = `
+        <div class="cover" style="background-image:url('${book.pages[0]?.image||App.images.covers[0]}')"></div>
+        <div class="meta">
+          <div class="title">${book.title}</div>
+          <div class="sub">${book.pages.length} 페이지</div>
+        </div>
+      `;
+      return el;
+    }
+    const preset = Stories.presets();
+    const user = App.storage.all();
+    [...preset, ...user].forEach(b=> shelf.appendChild(renderBookCard(b)));
+  </script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>동화 만들기 · 아이 꿈동산</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/kids.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">아이 꿈동산</a>
+    <nav>
+      <a href="library.html" class="link">동화 서가</a>
+    </nav>
+  </header>
+
+  <main class="wrap grid-2">
+    <section class="card">
+      <h2>내 이야기 만들기</h2>
+      <div class="row">
+        <div>
+          <label for="child_name">아이 이름</label>
+          <input id="child_name" placeholder="예: 민준" />
+        </div>
+        <div>
+          <label for="age">나이 (3~12)</label>
+          <input id="age" type="number" min="3" max="12" value="6"/>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top: 14px;">
+        <div>
+          <label for="topic">주제</label>
+          <input id="topic" placeholder="예: 우주 탐험, 바다 여행, 공룡 세계" />
+        </div>
+        <div>
+          <label for="tone">톤</label>
+          <input id="tone" placeholder="예: 따뜻하고 모험적 / 재치 있고 밝은" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top: 14px;">
+        <div>
+          <label for="paragraphs">문단 수 (3~12)</label>
+          <input id="paragraphs" type="number" min="3" max="12" value="6"/>
+        </div>
+        <div>
+          <label for="traits">성격/키워드 (쉼표로 구분)</label>
+          <input id="traits" placeholder="예: 용감함, 호기심" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-generate">줄거리 생성</button>
+        <button class="secondary" id="btn-reset">리셋</button>
+      </div>
+
+      <div class="loading" id="loading">
+        <div class="spinner" aria-hidden="true"></div>
+        <div>모의 생성 중...</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>결과</h2>
+      <div class="actions" style="margin-bottom:8px;">
+        <button class="secondary" id="btn-copy">JSON 복사</button>
+        <button class="secondary" id="btn-download">JSON 다운로드</button>
+        <button class="ghost" id="btn-toggle-view">보기 전환 (JSON / 렌더링)</button>
+      </div>
+      <div id="json-view" class="output" aria-live="polite" aria-label="JSON 결과"></div>
+      <div id="render-view" style="display:none;">
+        <div class="story-block">
+          <h3 id="story-title">동화 제목</h3>
+          <div class="divider"></div>
+          <div id="story-paragraphs"></div>
+        </div>
+        <div class="actions">
+          <button id="btn-save">동화책으로 저장하기</button>
+          <a class="secondary btn" id="btn-read" href="#" style="display:none;">책으로 보기</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">만든 동화는 이 기기에 저장돼요 · © 아이 꿈동산</footer>
+
+  <script src="scripts/app.js"></script>
+  <script>
+    const $ = (q)=>document.querySelector(q);
+    const el = {
+      name: $("#child_name"), age: $("#age"), topic: $("#topic"), tone: $("#tone"),
+      paragraphs: $("#paragraphs"), traits: $("#traits"),
+      btnGen: $("#btn-generate"), btnReset: $("#btn-reset"), loading: $("#loading"),
+      jsonView: $("#json-view"), renderView: $("#render-view"),
+      storyTitle: $("#story-title"), storyParas: $("#story-paragraphs"),
+      btnCopy: $("#btn-copy"), btnDownload: $("#btn-download"), btnToggleView: $("#btn-toggle-view"),
+      btnSave: $("#btn-save"), btnRead: $("#btn-read"),
+    };
+
+    function validate(){
+      const name = el.name.value.trim();
+      const age = parseInt(el.age.value, 10);
+      const topic = el.topic.value.trim();
+      const tone = el.tone.value.trim();
+      const paras = parseInt(el.paragraphs.value, 10);
+      if(!name) return "아이 이름을 입력하세요.";
+      if(!(age>=3 && age<=12)) return "나이는 3~12 사이여야 합니다.";
+      if(!topic) return "주제를 입력하세요.";
+      if(!tone) return "톤을 입력하세요.";
+      if(!(paras>=3 && paras<=12)) return "문단 수는 3~12 사이여야 합니다.";
+      return null;
+    }
+
+    function makeMockStory({name, age, topic, tone, traits, paragraphs}){
+      const traitList = (traits||"").split(",").map(s=>s.trim()).filter(Boolean);
+      const traitPhrase = traitList.length ? `${traitList.join("·")}의` : "호기심 가득한";
+      const titleSeeds = [
+        `오늘은 ${name}의 ${topic}`,
+        `${name}의 ${topic} 대모험`,
+        `${name}과(와) 떠나는 ${topic} 이야기`,
+        `${topic}에 간 ${name}`,
+      ];
+      const openers = [
+        `${traitPhrase} ${age}살 ${name}은(는) 늘 새로운 것에 설렘을 느꼈어요.`,
+        `${name}은(는) ${topic}에 관한 이야기를 들을 때마다 눈이 반짝였지요.`,
+        `${name}의 마음속에는 ${topic}을(를) 향한 작은 꿈이 자라났어요.`,
+      ];
+      const middles = [
+        `작은 실수를 해도 ${name}은(는) 다시 일어나 한 걸음 더 내디뎠어요.`,
+        `${name}은(는) 낯선 순간에도 깊게 숨을 쉬고 천천히 주변을 살폈어요.`,
+        `친구들의 응원이 힘이 되어 ${name}은(는) 용기를 냈답니다.`,
+      ];
+      const actions = [
+        `${topic}의 비밀을 알아내기 위해 조심스럽게 다가갔어요.`,
+        `갑자기 나타난 문제를 함께 해결하기로 했어요.`,
+        `새로운 친구와 손을 맞잡고 길을 찾아 나섰어요.`,
+      ];
+      const closers = [
+        `마침내 ${name}은(는) 스스로의 힘으로 길을 밝혀냈지요.`,
+        `돌아보니, 작은 변화들이 큰 용기가 되었음을 알게 되었어요.`,
+        `결국 ${name}은(는) 마음속 별처럼 반짝이는 답을 찾았답니다.`,
+      ];
+      const morals = [
+        "작은 용기도 매일 모이면 큰 빛이 돼요.",
+        "함께 하면 더 멀리 갈 수 있어요.",
+        "실수해도 괜찮아요, 그게 배움의 시작이니까요.",
+        "천천히 가도 좋아요, 중요한 건 멈추지 않는 마음이에요.",
+      ];
+      const title = titleSeeds[(Math.random()*titleSeeds.length)|0];
+      const parasArr = [];
+      for(let i=0;i<paragraphs;i++){
+        let pTitle, pText;
+        if(i===0){
+          pTitle = "시작";
+          pText = `${openers[(Math.random()*openers.length)|0]} ${name}은(는) 오늘, ${topic}을(를) 향해 작은 발걸음을 내딛었어요. ${tone} 분위기 속에서 이야기의 문이 열렸답니다.`;
+        }else if(i===paragraphs-1){
+          pTitle = "마무리";
+          pText = `${closers[(Math.random()*closers.length)|0]} 그래서 ${name}은(는) 알게 되었어요. “${morals[(Math.random()*morals.length)|0]}”`;
+        }else{
+          const mid = middles[(Math.random()*middles.length)|0];
+          const act = actions[(Math.random()*actions.length)|0];
+          pTitle = `모험 ${i}`;
+          pText = `${mid} 그러다 ${act} ${tone} 감정이 ${name}의 마음을 가만히 감싸 주었지요.`;
+        }
+        parasArr.push({ title: pTitle, text: pText });
+      }
+      return { title, paragraphs: parasArr };
+    }
+
+    function showJSON(obj){ el.jsonView.textContent = JSON.stringify(obj, null, 2); }
+    function showRendered(obj){
+      el.storyTitle.textContent = obj.title || "동화 제목";
+      el.storyParas.innerHTML = "";
+      (obj.paragraphs||[]).forEach((p,idx)=>{
+        const div = document.createElement("div");
+        div.className = "para";
+        div.innerHTML = `<strong>${p.title}</strong><br>${p.text}`;
+        el.storyParas.appendChild(div);
+      });
+    }
+
+    let lastStory = null;
+    el.btnGen.addEventListener("click", async ()=>{
+      const err = validate();
+      if(err){ toast(err); return; }
+      const payload = {
+        name: el.name.value.trim(),
+        age: parseInt(el.age.value,10),
+        topic: el.topic.value.trim(),
+        tone: el.tone.value.trim(),
+        paragraphs: parseInt(el.paragraphs.value,10),
+        traits: el.traits.value
+      };
+      el.loading.classList.add("show");
+      el.btnGen.disabled = true;
+      await new Promise(r => setTimeout(r, 600));
+      lastStory = makeMockStory(payload);
+      el.loading.classList.remove("show");
+      el.btnGen.disabled = false;
+      showJSON(lastStory);
+      if(el.renderView.style.display !== "none"){ showRendered(lastStory); }
+    });
+
+    el.btnReset.addEventListener("click", ()=>{
+      ["child_name","age","topic","tone","paragraphs","traits"].forEach(id=>{
+        const node = document.getElementById(id);
+        if(id==="age") node.value = 6; else if(id==="paragraphs") node.value = 6; else node.value = "";
+      });
+      el.jsonView.textContent = ""; el.storyTitle.textContent = "동화 제목"; el.storyParas.innerHTML = "";
+      sessionStorage.removeItem("storybook_poc");
+      toast("입력을 초기화했어요");
+    });
+
+    el.btnCopy.addEventListener("click", async ()=>{
+      const text = el.jsonView.textContent.trim(); if(!text){ toast("복사할 JSON이 없어요"); return; }
+      try{ await navigator.clipboard.writeText(text); toast("JSON을 복사했어요"); }catch(e){ toast("복사 실패. 수동으로 복사하세요"); }
+    });
+
+    el.btnDownload.addEventListener("click", ()=>{
+      if(!lastStory){ toast("다운로드할 JSON이 없어요"); return; }
+      const blob = new Blob([JSON.stringify(lastStory, null, 2)], {type:"application/json"});
+      const url = URL.createObjectURL(blob); const a = document.createElement("a");
+      a.href = url; a.download = "storybook.json"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    el.btnToggleView.addEventListener("click", ()=>{
+      const isJSON = el.jsonView.style.display !== "none";
+      if(isJSON){ el.jsonView.style.display = "none"; el.renderView.style.display = "block"; if(lastStory) showRendered(lastStory); }
+      else { el.renderView.style.display = "none"; el.jsonView.style.display = "block"; }
+    });
+
+    el.btnSave.addEventListener("click", ()=>{
+      if(!lastStory){ toast("먼저 줄거리를 생성하세요"); return; }
+      const id = `user_${Date.now()}`;
+      const pages = lastStory.paragraphs.map((p, idx)=> ({
+        title: p.title,
+        text: p.text,
+        image: App.images.pickCover(idx)
+      }));
+      const doc = { id, title: lastStory.title, pages };
+      App.storage.save(doc);
+      toast("동화를 저장했어요");
+      el.btnRead.href = `reader.html?id=${id}`; el.btnRead.style.display = "inline-flex";
+    });
+  </script>
+</body>
+</html>

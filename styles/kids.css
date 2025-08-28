@@ -1,0 +1,92 @@
+:root{
+  --pink:#FF87B7; --blue:#7C9CFF; --green:#6CE5B2; --yellow:#FFD66B; --ink:#2b2b2b;
+  --bg:#FFF9F2; --card:#FFFFFF; --line:#f0e6db; --shadow:0 10px 30px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:
+    radial-gradient(1200px 600px at 80% -200px, #EAF3FF 0%, transparent 60%),
+    radial-gradient(1000px 600px at -200px 0, #FFF0F5 0%, transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  font-family: 'Nunito', 'Jua', "Apple SD Gothic Neo", 'Noto Sans KR', system-ui, -apple-system, Arial, sans-serif;
+}
+.wrap{ max-width: 1100px; margin: 0 auto; padding: 20px; }
+.topbar{
+  position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;
+  padding:14px 20px; background:rgba(255,255,255,.8); backdrop-filter:saturate(1.5) blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.brand{ font-weight:900; letter-spacing:.5px; color:#4b4b4b; text-decoration:none }
+.topbar .link{ color:#6b6b6b; text-decoration:none; margin-left:12px }
+
+/* Home */
+.home{ min-height:100dvh; display:grid; grid-template-rows:auto 1fr auto }
+.sky{ position:relative; height: 260px; overflow:hidden; }
+.cloud{ position:absolute; width:140px; opacity:.8; filter:drop-shadow(0 6px 8px rgba(0,0,0,.07)) }
+.cloud.c1{ left:5%; top:40px; animation: float 12s ease-in-out infinite }
+.cloud.c2{ right:10%; top:80px; animation: float 14s ease-in-out infinite reverse }
+.star{ position:absolute; width:22px; opacity:.7; animation: twinkle 2.2s ease-in-out infinite }
+.star.s1{ left:30%; top:40px }
+.star.s2{ left:66%; top:120px; animation-delay:.8s }
+.rocket{ position:absolute; left:50%; top:140px; width:90px; transform: translateX(-50%) rotate(-14deg); animation: fly 8s ease-in-out infinite }
+@keyframes float{ 0%,100%{ transform: translateY(0)} 50%{ transform: translateY(-8px)} }
+@keyframes twinkle{ 0%,100%{ opacity:.4 } 50%{ opacity:1 } }
+@keyframes fly{ 0%,100%{ transform: translate(-50%,0) rotate(-14deg)} 50%{ transform: translate(-46%,-10px) rotate(-10deg)} }
+
+.hero{ text-align:center }
+.hero h1{ font-family:'Jua', cursive; font-size: clamp(36px, 5vw, 64px); margin:0; color:#3b4a8f }
+.tag{ margin:8px 0 16px; color:#6b6b6b }
+.cta{ display:flex; gap:10px; justify-content:center }
+.btn{ display:inline-flex; align-items:center; gap:8px; padding:12px 16px; border-radius:14px; border:2px solid #0000; background:#fff; color:#3b3b3b; text-decoration:none; font-weight:800; box-shadow: var(--shadow) }
+.btn.primary{ background:linear-gradient(90deg, var(--blue), var(--pink)); color:#fff }
+.note{ margin-top:10px; font-size:14px; color:#8a8a8a }
+.foot{ text-align:center; padding:16px; color:#9a9a9a }
+
+/* Cards + forms */
+.grid-2{ display:grid; grid-template-columns:1fr; gap:16px }
+@media(min-width:900px){ .grid-2{ grid-template-columns:1fr 1fr } }
+.card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; box-shadow: var(--shadow) }
+.card h2{ margin:0 0 12px }
+label{ display:block; font-size:14px; color:#707070; margin-bottom:6px }
+input{ width:100%; padding:12px; border-radius:12px; border:1px solid var(--line) }
+input:focus{ outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(124,156,255,.18) }
+.row{ display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:12px }
+button,.actions .btn{ appearance:none; border:none; padding:12px 16px; border-radius:12px; font-weight:800; cursor:pointer }
+button{ background:var(--blue); color:#fff }
+button.secondary{ background:#f2f5ff; color:#3850a0 }
+button.ghost{ background:#fff; border:1px dashed var(--line); color:#888 }
+.loading{ display:none; align-items:center; gap:10px; color:#777 }
+.loading.show{ display:flex }
+.spinner{ width:16px; height:16px; border:2px solid rgba(0,0,0,.12); border-top-color: var(--green); border-radius:50%; animation: spin 1s linear infinite }
+@keyframes spin{ to{ transform: rotate(360deg) } }
+.output{ min-height:160px; background:#fffdf8; border:1px dashed #f2e6cf; padding:12px; border-radius:12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size:13px }
+.story-block{ display:grid; gap:10px; background:#fffdf8; border:1px solid #f2e6cf; border-radius:12px; padding:12px }
+.divider{ height:1px; background:linear-gradient(90deg, transparent, #f0e6db, transparent) }
+
+/* Shelf */
+.shelf{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:14px; padding:10px 0 }
+.book{ display:block; background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; color:inherit; text-decoration:none; box-shadow: var(--shadow); transition: transform .12s ease }
+.book:hover{ transform: translateY(-2px) }
+.book .cover{ height:160px; background-size:cover; background-position:center; background-color:#f7f7ff }
+.book .meta{ padding:10px }
+.book .title{ font-weight:900 }
+.book .sub{ color:#888; font-size:13px }
+
+/* Reader */
+.reader-body{ background: radial-gradient(1000px 500px at 50% -200px, #EAF3FF 0%, transparent 60%), var(--bg) }
+.reader{ max-width: 900px; margin: 20px auto; padding: 10px }
+.book-view{ position:relative; height: 520px; perspective: 1600px; background:#f6f2ff; border:1px solid var(--line); border-radius:14px; box-shadow: var(--shadow); overflow:hidden }
+.page{ position:absolute; inset:0; transform-origin: left center; background:#fff; display:grid; grid-template-rows: 2fr 1fr; }
+.page .img{ background-size:cover; background-position:center; border-bottom:1px solid #f0f0f0 }
+.page .txt{ padding:16px; font-size:18px; line-height:1.5 }
+.page.is-right{ transform-origin: right center }
+.page.flip-in{ animation: flipIn .6s ease forwards }
+.page.flip-out{ animation: flipOut .6s ease forwards }
+@keyframes flipIn{ from{ transform: rotateY(-180deg) } to{ transform: rotateY(0) } }
+@keyframes flipOut{ from{ transform: rotateY(0) } to{ transform: rotateY(-180deg) } }
+.navs{ display:flex; justify-content:center; gap:10px; margin-top:14px }
+.nav-btn{ background:var(--pink); color:#fff }
+.nav-btn.primary{ background:var(--green); color:#1b3b2c }
